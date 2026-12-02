@@ -38,15 +38,20 @@ public class HomePageBrowserTest {
     browser.get(homePage);
 
     String titleText = browser.getTitle();
-    Assertions.assertThat(titleText).isEqualTo("Taco Cloud");
+    Assertions.assertThat(titleText)
+                  .isEqualTo("Taco Cloud");
 
-    String h1Text = browser.findElement(By.tagName("h1")).getText();
-    Assertions.assertThat(h1Text).isEqualTo("Welcome to...");
+    String h1Text = browser
+                    .findElement(By.tagName("h1"))
+                    .getText();
+    Assertions.assertThat(h1Text)
+                  .isEqualTo("Welcome to...");
 
-
-    String imgSrc = browser.findElement(By.tagName("img"))
-                                              .getAttribute("src");
-    Assertions.assertThat(imgSrc).isEqualTo(homePage + "/images/TacoCloud.png");
+    String imgSrc = browser
+                    .findElement(By.tagName("img"))
+                    .getAttribute("src");
+    Assertions.assertThat(imgSrc)
+                  .isEqualTo(homePage + "/images/TacoCloud.png");
   }
 
 

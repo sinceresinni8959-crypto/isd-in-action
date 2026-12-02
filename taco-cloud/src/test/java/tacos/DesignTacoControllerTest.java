@@ -1,6 +1,7 @@
 package tacos;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -9,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.math.BigDecimal;
+import java.security.Principal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -17,16 +19,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import tacos.Ingredient.Type;
 import tacos.data.IngredientRepository;
 import tacos.data.OrderRepository;
+import tacos.data.UserRepository;
 import tacos.web.DesignTacoController;
 
 @WebMvcTest(DesignTacoController.class)
+@WithMockUser(username = "testuser")
 public class DesignTacoControllerTest {
 
   @Autowired
@@ -41,6 +46,11 @@ public class DesignTacoControllerTest {
 
   @MockitoBean
   private OrderRepository orderRepository;
+
+  @MockitoBean
+  private UserRepository userRepository;
+
+  private final Principal mockPrincipal = () -> "testuser";
 
   @BeforeEach
   public void setup() {
@@ -63,7 +73,10 @@ public class DesignTacoControllerTest {
     when(ingredientRepository.findById("FLTO")).thenReturn(Optional.of(new Ingredient("FLTO", "Flour Tortilla", Type.WRAP, new BigDecimal("1.50"))));
     when(ingredientRepository.findById("GRBF")).thenReturn(Optional.of(new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, new BigDecimal("2.50"))));
     when(ingredientRepository.findById("CHED")).thenReturn(Optional.of(new Ingredient("CHED", "Cheddar", Type.CHEESE, new BigDecimal("1.00"))));
-    
+
+    when(userRepository.findByUsername("testuser"))
+        .thenReturn(new User("testuser", "password", "Test User", "123 Street", "City", "ST", "12345", "555-1234"));
+
     design = new Taco();
     design.setName("Test Taco");
 
@@ -78,7 +91,7 @@ public class DesignTacoControllerTest {
 
   @Test
   public void testShowDesignForm() throws Exception {
-    mockMvc.perform(get("/design"))
+    mockMvc.perform(get("/design").principal(mockPrincipal))
         .andExpect(status().isOk())
         .andExpect(view().name("design"))
         .andExpect(model().attribute("wrap", ingredients.subList(0, 2)))
@@ -91,6 +104,8 @@ public class DesignTacoControllerTest {
   @Test
   public void processTaco() throws Exception {
     mockMvc.perform(post("/design")
+        .principal(mockPrincipal)
+        .with(csrf())
         .content("name=Test+Taco&ingredients=FLTO,GRBF,CHED")
         .contentType(MediaType.APPLICATION_FORM_URLENCODED))
         .andExpect(status().is3xxRedirection())
