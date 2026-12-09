@@ -20,7 +20,6 @@ import lombok.extern.slf4j.Slf4j;
 import tacos.Ingredient;
 import tacos.Ingredient.Type;
 import tacos.Taco;
-import tacos.TacoOrder;
 import tacos.User;
 import tacos.data.IngredientRepository;
 import tacos.data.UserRepository;
@@ -36,8 +35,8 @@ public class DesignTacoController {
   private UserRepository userRepo;
 
   public DesignTacoController(
-      IngredientRepository ingredientRepo,
-      UserRepository userRepo) {
+        IngredientRepository ingredientRepo,
+        UserRepository userRepo) {
     this.ingredientRepo = ingredientRepo;
     this.userRepo = userRepo;
   }
@@ -66,9 +65,9 @@ public class DesignTacoController {
 
   @ModelAttribute(name = "user")
   public User user(Principal principal) {
-    String username = principal.getName();
-    User user = userRepo.findByUsername(username);
-    return user;
+	    String username = principal.getName();
+	    User user = userRepo.findByUsername(username);
+	    return user;
   }
 
   @GetMapping
@@ -88,7 +87,7 @@ public class DesignTacoController {
     tacoOrder.addTaco(taco);
     log.info("Taco submitted: {}", taco);
 
-    return "redirect:/orders/current";
+    return "redirect:/cart";
   }
 
   private Iterable<Ingredient> filterByType(

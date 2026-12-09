@@ -4,7 +4,6 @@ import jakarta.validation.Valid;
 
 import lombok.extern.slf4j.Slf4j;
 
-import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.Errors;
@@ -53,11 +52,11 @@ public class OrderController {
     return "orderForm";
   }
 
-  @PostMapping
-  public String processOrder(@Valid @NonNull TacoOrder order, Errors errors,
+@PostMapping
+  public String processOrder(@Valid TacoOrder order, Errors errors,
       SessionStatus sessionStatus,
       @AuthenticationPrincipal User user) {
-
+      
     if (errors.hasErrors()) {
       return "orderForm";
     }
